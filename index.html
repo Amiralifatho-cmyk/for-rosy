@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برای تو</title>
+<meta name="claude:search" content="An animated love letter: a glowing 3D heart built from the words I love you in dozens of languages, then a pixel-stitched bouquet of blue lotus flowers with a blue butterfly, where fireflies gather into a glowing heart around a name, while the code that draws them types itself underneath. Tap to start with a soft music-box tune and tap again to change scenes. Similar to generative coding-art romance videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:#f6e7ef;overflow:hidden}
+body{font:16px/1.55 Vazirmatn,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr)}
+#art{position:relative;overflow:hidden;cursor:pointer}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;inset:22px 16px auto;text-align:center;direction:rtl;font-weight:500;font-size:clamp(19px,4.6vw,30px);line-height:1.5;color:#ffe3f0;text-shadow:0 0 18px rgba(255,80,170,.75),0 2px 8px #000;opacity:0;transform:translateY(8px);transition:opacity 1.2s,transform 1.2s;pointer-events:none}
+.cap.on{opacity:1;transform:none}
+#mute{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,180,215,.25);background:rgba(0,0,0,.45);color:#ffc4de;display:grid;place-items:center;cursor:pointer;padding:0}
+#mute:focus-visible,#start:focus-visible{outline:2px solid #ff8cc6;outline-offset:3px}
+#mute svg{width:20px;height:20px}
+#mute .off,#mute.muted .on{display:none}#mute.muted .off{display:block}
+#code{background:#030303;border-top:1px solid #121212;padding:10px 16px 12px;overflow:hidden;direction:ltr;display:flex;flex-direction:column}
+#tag{font:600 13px/1.2 "JetBrains Mono",ui-monospace,monospace;color:#f3f3f3;margin:0 0 8px}
+#src{margin:0;flex:1;overflow:hidden;white-space:pre;font:11.5px/1.55 "JetBrains Mono",ui-monospace,monospace;color:#c9c9c9}
+#src .ln{display:inline-block;width:3.2em;text-align:right;margin-right:1.6em;color:#3d3d3d}
+#src .kw{color:#d08af0}#src .st{color:#e8bb76}#src .nu{color:#f59670}#src .fn{color:#7fb0ff}#src .cm{color:#5d5d5d}
+#src .cur{color:#ff9bd0}
+#start{position:fixed;inset:0;border:0;margin:0;width:100%;background:radial-gradient(ellipse at 50% 42%,#3a0a26 0%,#12020b 55%,#000 100%);color:#ffe6f2;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;transition:opacity 1s;z-index:5;padding:24px}
+#start.gone{opacity:0;pointer-events:none}
+#start svg{width:min(34vw,150px);filter:drop-shadow(0 0 22px rgba(255,70,160,.8));animation:beat 1.3s ease-in-out infinite}
+#start h1{margin:0;font-size:clamp(26px,6.5vw,44px);line-height:1.2;font-weight:700;direction:rtl}
+#start p{margin:0;font-size:17px;color:#ffb3d6;direction:rtl;animation:fade 2.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+@keyframes fade{0%,100%{opacity:.45}50%{opacity:1}}
+@media(min-width:900px){#src{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){#start svg,#start p{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="art">
+    <canvas id="cv"></canvas>
+    <div class="cap" id="cap0">به همه‌ی زبون‌های دنیا<br>دوستت دارم رُزی</div>
+    <div class="cap" id="cap1">نیلوفرهای آبیِ همیشه‌شکفته<br>فقط برای تو</div>
+    <button id="mute" aria-label="قطع و وصل صدا"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  </div>
+  <div id="code"><div id="tag">made for you ♥</div><pre id="src"></pre></div>
+</div>
+<button id="start" aria-label="شروع">
+  <svg viewBox="0 0 32 29"><path fill="#ff4fa3" d="M16 28.5S1 19.6 1 9.3C1 4.6 4.6 1 9 1c3 0 5.6 1.7 7 4.2C17.4 2.7 20 1 23 1c4.4 0 8 3.6 8 8.3C31 19.6 16 28.5 16 28.5z"/></svg>
+  <h1>یه چیز کوچیک برات ساختم</h1>
+  <p>لمس کن ♥</p>
+</button>
+<script id="main">
+{
+// ---------- helpers ----------
+const TAU = Math.PI * 2, GOLD = Math.PI * (3 - Math.sqrt(5));
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeOut = t => 1 - (1 - t) ** 3;
+const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const mul = (c, k) => [Math.min(255, c[0] * k), Math.min(255, c[1] * k), Math.min(255, c[2] * k)];
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
+
+// ---------- canvas ----------
+const art = $('art'), cv = $('cv'), ctx = cv.getContext('2d');
+const low = document.createElement('canvas'), lctx = low.getContext('2d');
+const PIX = 2.5;
+let W = 1, H = 1, DPR = 1, LW = 1, LH = 1, img, pix32, zbuf;
+function resize() {
+  const r = art.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  LW = Math.max(1, Math.round(W / PIX)); LH = Math.max(1, Math.round(H / PIX));
+  low.width = LW; low.height = LH;
+  img = lctx.createImageData(LW, LH); pix32 = new Uint32Array(img.data.buffer); zbuf = new Float32Array(LW * LH);
+  sizeCode();
+}
+
+// ---------- scene 1: a heart woven from "I love you" ----------
+const WORDS = ["I love you", "Je t'aime", "Te amo", "Ti amo", "Ich liebe dich", "Eu te amo", "Я тебя люблю", "愛してる", "我爱你", "사랑해요", "Seni seviyorum", "Ik hou van jou", "Jag älskar dig", "Jeg elsker deg", "Kocham cię", "Te iubesc", "Szeretlek", "Σ' αγαπώ", "Anh yêu em", "Mahal kita", "Aku cinta kamu", "Nakupenda", "Rakastan sinua", "Ég elska þig", "Volim te", "Miluji tě", "Is breá liom thú", "Mi amas vin", "أحبك", "אני אוהב אותך", "प्यार", "Te quiero", "Ez ji te hez dikim", "Doset daram"];
+const FA = "دوستت دارم", NAME = "ROSY", NAME_Y = 0.12;
+const WFONT = s => `500 ${s}px Vazirmatn, "Segoe UI", system-ui, sans-serif`;
+const BIGFONT = `700 40px Vazirmatn, "Segoe UI", system-ui, sans-serif`;
+const poly = [];
+for (let i = 0; i < 240; i++) {
+  const t = i / 240 * TAU, s = Math.sin(t);
+  poly.push([16 * s * s * s / 17, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16]);
+}
+function inside(x, y) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function edge(x, y) { let m = 9; for (const [a, b] of poly) m = Math.min(m, Math.hypot(a - x, b - y)); return m; }
+
+let words = [], sparks = [], dust = [];
+function layoutWords() {
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = WFONT(100);
+  const R = rng(7); words = [];
+  for (const layer of [0, 1]) {
+    const fs = layer ? 0.05 : 0.064, rowH = fs * 1.18;
+    for (let y = 0.94 - (layer ? rowH / 2 : 0); y > -1; y -= rowH) {
+      let x = -1.05 + R() * fs * 3;
+      while (x < 1.05) {
+        const roll = R(), fa = roll < 0.2, w = roll < 0.045 ? NAME : fa ? FA : WORDS[(R() * WORDS.length) | 0];
+        const ww = mc.measureText(w).width / 100 * fs, cx = x + ww / 2;
+        const inName = x < 0.52 && x + ww > -0.52 && Math.abs(y - NAME_Y) < 0.17;
+        if (!inName && inside(x, y) && inside(x + ww, y) && inside(cx, y + fs * 0.3) && inside(cx, y - fs * 0.3)) {
+          const depth = 0.42 * Math.sqrt(Math.min(1, edge(cx, y) / 0.55)) * (layer ? 0.82 : 1);
+          for (const side of [1, -1]) words.push({
+            t: w, fa, fs, layer, side, x: cx, y, z: -side * depth,
+            sx: (R() - 0.5) * 3.4, sy: (R() - 0.5) * 2.4, sz: (R() - 0.5) * 3 + 0.6, delay: R() * 1.5
+          });
+          x += ww + fs * 0.5;
+        } else x += fs * 0.7;
+      }
+    }
+  }
+  for (const side of [1, -1]) words.push({
+    t: NAME, big: true, fa: true, fs: 0.27, layer: 0, side, x: 0, y: NAME_Y, z: -side * 0.45,
+    sx: 0, sy: 1.6, sz: -1.2, delay: 1.2
+  });
+  sparks = [];
+  for (let i = 0; i < 70; i++) {
+    const w = words[(R() * words.length) | 0], on = i < 26;
+    sparks.push({ x: on ? w.x : (R() - 0.5) * 2.8, y: on ? w.y : (R() - 0.5) * 2.2, z: on ? w.z : (R() - 0.5) * 2, ph: R() * TAU, sp: 1.2 + R() * 2.5, r: 3 + R() * 7 });
+  }
+  dust = [];
+  for (let i = 0; i < 90; i++) dust.push({ x: R(), y: R(), ph: R() * TAU, a: 0.15 + R() * 0.35 });
+}
+
+function star(x, y, r, a) {
+  ctx.globalAlpha = a;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r * 0.16, 0, TAU); ctx.fill();
+}
+
+function drawHeart(t, T) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const S = Math.min(W * 0.46, H * 0.39), cx = W / 2, cy = H * 0.57, f = 3.2;
+  const out = smooth(T - 1.8, T, t), tt = Math.max(0, t - 2.6);
+  const yaw = 0.62 * slow * (tt - (1 - Math.exp(-tt))), c = Math.cos(yaw), s = Math.sin(yaw);
+  const bob = Math.sin(t * 1.3) * 0.03;
+  // soft glow
+  ctx.fillStyle = '#fff';
+  for (const d of dust) { ctx.globalAlpha = d.a * (0.5 + 0.5 * Math.sin(t * 1.7 + d.ph)); ctx.fillRect(d.x * W, d.y * H, 1.3, 1.3); }
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * 1.25);
+  g.addColorStop(0, 'rgba(255,70,160,.17)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = smooth(1.5, 4, t) * (1 - out); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.font = WFONT(40); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const w of words) {
+    const e = easeOut(clamp((t - w.delay) / 1.9, 0, 1)) * (1 - out);
+    const x = mix(w.sx, w.x, e), y = mix(w.sy, w.y, e) + bob, z = mix(w.sz, w.z, e);
+    const X = x * c + z * s, Z = -x * s + z * c, k = f / (f + Z);
+    const facing = mix(1, w.side * c, e);
+    const a = smooth(-0.1, 0.4, facing) * (w.layer ? 0.42 : 0.88) * clamp(k, 0.5, 1.2) * smooth(0, 0.9, t - w.delay * 0.4) * (1 - out * 0.6);
+    if (a < 0.02) continue;
+    const sc = w.fs * S * k / 40, hs = mix(1, Math.max(0.06, w.side * c), e);
+    ctx.setTransform(DPR * sc * hs, 0, 0, DPR * sc, (cx + X * k * S) * DPR, (cy - y * k * S) * DPR);
+    ctx.globalAlpha = a;
+    if (w.big) {
+      const beat = 1 + 0.05 * Math.max(0, Math.sin(t * 5)) ** 8;
+      ctx.setTransform(DPR * sc * hs * beat, 0, 0, DPR * sc * beat, (cx + X * k * S) * DPR, (cy - y * k * S) * DPR);
+      ctx.font = BIGFONT; ctx.globalAlpha = Math.min(1, a * 1.15);
+      ctx.shadowColor = '#ff3d9e'; ctx.shadowBlur = 22 * DPR;
+      ctx.fillStyle = '#ffd0e8'; ctx.fillText(w.t, 0, 0);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#fff6fb'; ctx.fillText(w.t, 0, 0);
+      ctx.font = WFONT(40);
+      continue;
+    }
+    ctx.fillStyle = w.fa ? '#ffd6ea' : '#ff93cc';
+    ctx.fillText(w.t, 0, 0);
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#fff';
+  const vis = smooth(2, 3.5, t) * (1 - out);
+  for (const p of sparks) {
+    const X = p.x * c + p.z * s, Z = -p.x * s + p.z * c, k = f / (f + Z);
+    const tw = Math.max(0, Math.sin(t * p.sp + p.ph)) ** 4;
+    if (tw * vis < 0.03) continue;
+    star(cx + X * k * S, cy - (p.y + bob) * k * S, p.r * k * (0.6 + 0.4 * tw), tw * vis);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------- scene 2: a bouquet stitched from points ----------
+const SP = 0.0135;
+const BQ = (() => {
+  const R = rng(11), P = [], C = [], O = [], D = [];
+  const add = (p, c, o) => {
+    P.push(p[0], p[1], p[2]); C.push(c[0] | 0, c[1] | 0, c[2] | 0); O.push(o + R() * 0.035);
+    const a = R() * TAU, b = Math.acos(2 * R() - 1), m = 0.5 + R() * 0.6;
+    D.push(Math.sin(b) * Math.cos(a) * m, Math.cos(b) * m + 0.3, Math.sin(b) * Math.sin(a) * m);
+  };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const frame = n => { const t1 = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])); return [t1, cross(n, t1)]; };
+  const put = (o, n, t1, t2, lx, ly, lz) => [o[0] + t1[0] * lx + n[0] * ly + t2[0] * lz, o[1] + t1[1] * lx + n[1] * ly + t2[1] * lz, o[2] + t1[2] * lx + n[2] * ly + t2[2] * lz];
+
+  // wrapping paper: two folded cones with a scalloped rim
+  const PD = [118, 104, 176], PL = [236, 230, 255], NECK = -0.8;
+  for (const L of [0, 1]) {
+    const top = 0.06 + L * 0.07, rTop = 0.8 - L * 0.07, sp = SP * 1.25, nv = Math.ceil((top - NECK) * 1.15 / sp);
+    for (let i = 0; i <= nv; i++) {
+      const v = i / nv, y = NECK + (top - NECK) * v, r0 = 0.1 + (rTop - 0.1) * v ** 1.15, na = Math.ceil(TAU * r0 / sp);
+      for (let j = 0; j < na; j++) {
+        const a = j / na * TAU, fold = Math.sin(a * 7 + L * 1.7);
+        if (v > 1 - 0.07 * (0.5 + 0.5 * Math.cos(a * 7 + L * 1.7))) continue;
+        const r = r0 * (1 + 0.05 * fold * v);
+        const tone = 0.55 + 0.22 * fold + 0.2 * Math.cos(a + 2.4) + 0.1 * v - L * 0.12;
+        add([r * Math.cos(a), y, r * Math.sin(a)], mixc(PD, PL, clamp(tone, 0, 1)), 0.02 + 0.3 * v);
+      }
+    }
+  }
+  for (let i = 0; i <= 14; i++) {
+    const v = i / 14, y = NECK - 0.2 * v, r = 0.1 + 0.1 * v ** 1.6, na = Math.ceil(TAU * r / SP);
+    for (let j = 0; j < na; j++) {
+      const a = j / na * TAU, tone = 0.5 + 0.2 * Math.sin(a * 7) + 0.2 * Math.cos(a + 2.4);
+      add([r * Math.cos(a), y, r * Math.sin(a)], mixc(PD, PL, clamp(tone, 0, 1)), 0.02 * (1 - v));
+    }
+  }
+  // ribbon bow
+  const BW = [252, 244, 240], BS = [196, 166, 178], by = NECK + 0.01;
+  for (let i = 0; i <= 5; i++) for (let j = 0; j < 60; j++) {
+    const a = j / 60 * TAU; add([0.118 * Math.cos(a), by - 0.03 + 0.012 * i, 0.118 * Math.sin(a)], mixc(BS, BW, clamp(0.6 + 0.35 * Math.cos(a + 2.4), 0, 1)), 0.34);
+  }
+  for (const s of [-1, 1]) {
+    for (let i = -12; i <= 12; i++) for (let j = -8; j <= 8; j++) {
+      const u = i / 12, w = j / 8, q = u * u + w * w; if (q > 1) continue;
+      const hole = (u - 0.15) ** 2 / 0.3 + w * w / 0.25 < 1;
+      add([s * (0.1 + 0.09 * u), by + 0.03 + 0.055 * w + 0.04 * u, -0.13 - 0.03 * (1 - q)], mixc(BS, BW, hole ? 0.25 : 0.45 + 0.55 * (1 - q)), 0.35);
+    }
+    for (let k = 0; k <= 22; k++) for (let w = -3; w <= 3; w++) {
+      const v = k / 22; add([s * mix(0.015, 0.085, v) + w * 0.007, by - 0.01 - 0.27 * v, -0.125 - 0.012 * v], mixc(BS, BW, 0.55 + 0.35 * Math.cos(w * 0.5) - 0.2 * v), 0.35);
+    }
+  }
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (i * i + j * j <= 16) add([i * 0.0075, by + j * 0.0075, -0.145], mixc(BS, BW, 0.8), 0.35);
+
+  // greenery under the flowers
+  const C0 = [0, 0.1, 0], RD = 0.66, GD = [8, 30, 34], GL = [30, 74, 66];
+  {
+    const sp = SP * 1.25, rr = RD * 0.86, M = Math.ceil(4 * Math.PI * rr * rr / (sp * sp));
+    for (let i = 0; i < M; i++) {
+      const y = 1 - 2 * (i + 0.5) / M; if (y < -0.35) continue;
+      const r = Math.sqrt(1 - y * y), th = i * GOLD;
+      add([C0[0] + rr * r * Math.cos(th), C0[1] + rr * y, C0[2] + rr * r * Math.sin(th)], mixc(GD, GL, R() * 0.85), 0.38 + 0.08 * (y + 0.35));
+    }
+  }
+
+  // blue lotus: four rings of pointed petals around a golden heart
+  const PALE = [232, 238, 255], RIM = [246, 248, 255];
+  const BLUES = [[[96, 140, 255], [140, 104, 246]], [[70, 112, 242], [112, 88, 232]], [[128, 160, 255], [170, 132, 255]]];
+  const LRINGS = [{ c: 5, L: 0.55, W: 0.19, th: 0.32 }, { c: 7, L: 0.75, W: 0.21, th: 0.72 }, { c: 9, L: 0.9, W: 0.21, th: 1.06 }, { c: 11, L: 0.96, W: 0.19, th: 1.36 }];
+  function lotus(o, n, size, ob, open, pal) {
+    const [t1, t2] = frame(n), tw = R() * TAU, [MID, TIP] = pal;
+    LRINGS.forEach((rg, ri) => {
+      for (let k = 0; k < rg.c; k++) {
+        const phi = tw + k / rg.c * TAU + ri * 0.4, th = rg.th * open + (R() - 0.5) * 0.1;
+        const L = rg.L * size * (0.9 + R() * 0.2), Wm = rg.W * size, rb = size * 0.04 * (ri + 1);
+        const ex = Math.cos(phi), ez = Math.sin(phi), st = Math.sin(th), ct = Math.cos(th);
+        const ns = Math.max(5, Math.ceil(L / SP));
+        for (let i = 0; i <= ns; i++) {
+          const s = i / ns, w = Wm * Math.sin(Math.PI * Math.min(1, s ** 0.85)) ** 0.8;
+          const nu = Math.max(2, Math.ceil(2 * w / SP) + 1);
+          for (let j = 0; j < nu; j++) {
+            const u = -1 + 2 * j / (nu - 1), a = L * s, lat = u * w;
+            const nn = 0.55 * u * u * w + 0.1 * L * s * s * (ri < 2 ? 1 : -0.6);
+            // petal axis d = e*sin(th) + up*cos(th); inner normal = up*sin(th) - e*cos(th); tangent = (-ez, 0, ex)
+            const lx = ex * rb + ex * st * a - ez * lat - ex * ct * nn;
+            const ly = ct * a + st * nn + size * 0.03;
+            const lz = ez * rb + ez * st * a + ex * lat - ez * ct * nn;
+            let c = mixc(PALE, MID, smooth(0.08, 0.7, s));
+            c = mixc(c, TIP, smooth(0.72, 1, s) * (0.4 + ri * 0.15));
+            c = mixc(c, PALE, 0.22 * (3 - ri) / 3);
+            c = mixc(c, RIM, 0.4 * smooth(0.78, 1, Math.abs(u)));
+            add(put(o, n, t1, t2, lx, ly, lz), mul(c, (0.95 + 0.1 * Math.cos(u * Math.PI * 3)) * (0.8 + 0.2 * (1 - Math.abs(u)))), ob + ri * 0.02);
+          }
+        }
+      }
+    });
+    if (open < 0.3) return;
+    const cr = size * 0.16;
+    for (let x = -cr; x <= cr; x += SP) for (let z = -cr; z <= cr; z += SP) {
+      if (x * x + z * z > cr * cr) continue;
+      add(put(o, n, t1, t2, x, size * 0.07, z), mixc([238, 168, 40], [255, 214, 96], R()), ob + 0.1);
+    }
+    for (let k = 0; k < 70; k++) {
+      const a = R() * TAU, r0 = size * (0.1 + R() * 0.07), ca = Math.cos(a), sa = Math.sin(a);
+      for (let q = 0; q <= 5; q++) {
+        const r = r0 + size * 0.09 * q / 5, h = size * (0.07 + 0.2 * q / 5);
+        add(put(o, n, t1, t2, ca * r, h, sa * r), q === 5 ? [255, 242, 176] : mixc([255, 224, 120], [255, 186, 56], q / 5), ob + 0.11);
+      }
+    }
+  }
+  const M = 46;
+  for (let i = 0; i < M; i++) {
+    const y = 1 - 2 * (i + 0.5) / M; if (y < -0.3) continue;
+    const r = Math.sqrt(1 - y * y), th = i * GOLD + 0.3, n = [r * Math.cos(th), y, r * Math.sin(th)];
+    const bud = i % 5 === 2;
+    const o = [C0[0] + n[0] * RD * (bud ? 1.02 : 0.96), C0[1] + n[1] * RD * (bud ? 1.02 : 0.96), C0[2] + n[2] * RD * (bud ? 1.02 : 0.96)];
+    const ob = 0.45 + 0.4 * clamp((o[1] + 0.15) / 0.95, 0, 1);
+    const pal = BLUES[(R() * BLUES.length) | 0];
+    if (bud) lotus(o, n, 0.2 + R() * 0.03, ob, 0.12, pal);
+    else lotus(o, n, 0.22 + R() * 0.05, ob, 0.85 + R() * 0.25, pal);
+  }
+  return { n: O.length, p: new Float32Array(P), c: new Uint8Array(C), o: new Float32Array(O), d: new Float32Array(D) };
+})();
+
+const trail = [];
+function butterfly(x, y, s, t, ang) {
+  const flap = 0.2 + 0.8 * Math.abs(Math.sin(t * 15));
+  lctx.save(); lctx.translate(x, y); lctx.rotate(ang);
+  for (const side of [-1, 1]) {
+    lctx.save(); lctx.scale(side * flap, 1);
+    lctx.fillStyle = '#2f86ff'; lctx.beginPath(); lctx.ellipse(s * 0.55, -s * 0.35, s * 0.55, s * 0.42, -0.5, 0, TAU); lctx.fill();
+    lctx.fillStyle = '#1b5fd6'; lctx.beginPath(); lctx.ellipse(s * 0.38, s * 0.32, s * 0.34, s * 0.3, 0.5, 0, TAU); lctx.fill();
+    lctx.fillStyle = '#a6dcff'; lctx.beginPath(); lctx.ellipse(s * 0.5, -s * 0.38, s * 0.22, s * 0.15, -0.5, 0, TAU); lctx.fill();
+    lctx.restore();
+  }
+  lctx.fillStyle = '#0d1a30'; lctx.fillRect(-s * 0.07, -s * 0.5, s * 0.14, s);
+  lctx.restore();
+}
+
+function drawBouquet(t, T) {
+  const P = BQ.p, Cc = BQ.c, O = BQ.o, Dd = BQ.d, N = BQ.n;
+  pix32.fill(0xff000000); zbuf.fill(1e9);
+  let B = t / 3.6 * 1.15; if (t > T - 1.6) B = Math.min(B, 1.15 * (T - t) / 1.6);
+  const zp = smooth(4.5, 7.5, t) * (1 - smooth(9.5, 11.8, t));
+  const zoom = 1 + 1.25 * zp, fy = mix(-0.12, 0.34, zp);
+  const yaw = (0.45 * Math.sin(t * 0.4) + 0.1) * slow, cw = Math.cos(yaw), sw = Math.sin(yaw);
+  const pitch = 0.28, cp = Math.cos(pitch), spp = Math.sin(pitch);
+  const S = Math.min(LW * 0.48, LH * 0.43) * zoom, f = 4, cx = LW / 2, cy = LH * 0.52;
+  const sz = clamp(Math.ceil(SP * S * 1.3), 1, 4);
+  for (let i = 0; i < N; i++) {
+    const p = (B - O[i]) / 0.1; if (p <= 0) continue;
+    const i3 = i * 3;
+    let x = P[i3], y = P[i3 + 1], z = P[i3 + 2], fl = 0;
+    if (p < 1) { const e = easeOut(p), r = (1 - e) * 0.7; x += Dd[i3] * r; y += Dd[i3 + 1] * r; z += Dd[i3 + 2] * r; fl = 1 - e; }
+    const X = x * cw + z * sw, Z1 = -x * sw + z * cw, yy = y - fy;
+    const Y = yy * cp + Z1 * spp, Z = Z1 * cp - yy * spp, k = f / (f + Z);
+    const px = (cx + X * k * S) | 0, py = (cy - Y * k * S) | 0;
+    if (px < 0 || py < 0 || px >= LW || py >= LH) continue;
+    const sh = 1.08 - 0.32 * clamp((Z + 0.8) / 1.6, 0, 1), fa = fl * 220;
+    const r = Math.min(255, Cc[i3] * sh + fa), g = Math.min(255, Cc[i3 + 1] * sh + fa), b = Math.min(255, Cc[i3 + 2] * sh + fa);
+    const col = 0xff000000 | (b << 16) | (g << 8) | r;
+    for (let dy = 0; dy < sz; dy++) {
+      const yy2 = py + dy; if (yy2 >= LH) break;
+      for (let dx = 0; dx < sz; dx++) {
+        const xx = px + dx; if (xx >= LW) break;
+        const idx = yy2 * LW + xx;
+        if (Z < zbuf[idx]) { zbuf[idx] = Z; pix32[idx] = col; }
+      }
+    }
+  }
+  lctx.putImageData(img, 0, 0);
+  // butterfly with a glittering trail
+  const bx = mix(-0.15 * LW, LW * (0.5 + 0.32 * Math.sin(t * 0.55)), smooth(0, 2.8, t));
+  const byy = LH * (0.2 + 0.1 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.3));
+  const vx = Math.cos(t * 0.55) * 0.55 * 0.32 * LW;
+  if (t < T - 0.8) trail.push({ x: bx, y: byy, l: 1, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 6 + 2 });
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const q = trail[i]; q.l -= 0.02; q.x += q.vx * 0.016; q.y += q.vy * 0.016;
+    if (q.l <= 0) { trail.splice(i, 1); continue; }
+    lctx.globalAlpha = q.l; lctx.fillStyle = Math.random() < 0.5 ? '#ffffff' : '#9fd2ff'; lctx.fillRect(q.x | 0, q.y | 0, 1, 1);
+  }
+  lctx.globalAlpha = 1;
+  if (t < T - 0.5) butterfly(bx, byy, LH * 0.04, t, clamp(vx * 0.004, -0.5, 0.5));
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(low, 0, 0, cv.width, cv.height);
+  drawLights(t, T);
+}
+
+// ---------- fireflies that gather into a heart around her name ----------
+const glowOf = (r, g, b) => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, `rgba(${r},${g},${b},.9)`);
+  gr.addColorStop(0.45, `rgba(${r},${g},${b},.18)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+};
+const GLOWS = [glowOf(255, 206, 110), glowOf(130, 176, 255), glowOf(255, 140, 200)];
+const motes = (() => {
+  const R = rng(5), m = [];
+  for (let i = 0; i < 110; i++) {
+    const a = i / 110 * TAU, s = Math.sin(a);
+    m.push({ bx: R(), by: R(), sp: 0.4 + R() * 0.8, ph: R() * TAU, amp: 10 + R() * 30, g: GLOWS[i % 3],
+      hx: 16 * s * s * s / 17, hy: -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17 });
+  }
+  return m;
+})();
+function drawLights(t, T) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const m = smooth(12, 14.2, t) * (1 - smooth(T - 1.8, T - 0.4, t));
+  const vis = smooth(2.5, 4.5, t) * (1 - smooth(T - 0.8, T, t));
+  const hs = Math.min(W, H) * 0.3, hcx = W / 2, hcy = H * 0.42;
+  const beat = 1 + 0.06 * Math.max(0, Math.sin(t * 4.2)) ** 10 + 0.035 * Math.max(0, Math.sin(t * 4.2 - 0.9)) ** 10;
+  if (m > 0.01) {
+    const v = ctx.createRadialGradient(hcx, hcy, 0, hcx, hcy, hs * 1.4);
+    v.addColorStop(0, 'rgba(6,0,14,.72)'); v.addColorStop(0.7, 'rgba(6,0,14,.35)'); v.addColorStop(1, 'rgba(6,0,14,0)');
+    ctx.globalAlpha = m; ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of motes) {
+    const fx = p.bx * W + Math.sin(t * p.sp + p.ph) * p.amp;
+    const fy = H * 1.05 - ((p.by * H * 1.1 + t * p.sp * 22) % (H * 1.1));
+    const x = mix(fx, hcx + p.hx * hs * beat, m), y = mix(fy, hcy + (p.hy + 0.1) * hs * beat, m);
+    const tw = 0.55 + 0.45 * Math.sin(t * 3 * p.sp + p.ph), r = (5 + 4 * tw) * (1 + 0.5 * m);
+    ctx.globalAlpha = vis * (0.35 + 0.65 * tw) * (0.6 + 0.4 * m);
+    ctx.drawImage(p.g, x - r, y - r, r * 2, r * 2);
+  }
+  if (m > 0.01) {
+    const fs = hs * 0.42 * beat;
+    ctx.font = `700 ${fs}px Vazirmatn, "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = m; ctx.shadowColor = '#ff3d9e'; ctx.shadowBlur = 26;
+    ctx.fillStyle = '#ffc6e2'; ctx.fillText(NAME, hcx, hcy + hs * 0.02);
+    ctx.shadowBlur = 0; ctx.fillStyle = '#fff8fc'; ctx.fillText(NAME, hcx, hcy + hs * 0.02);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------- music box ----------
+let ac = null, bus = null, nt = 0, stp = 0;
+const E = 60 / 66 / 2;
+const CH = [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [42, 49, 54, 57], [43, 50, 55, 59], [38, 45, 50, 54], [43, 50, 55, 59], [45, 52, 57, 61]];
+const MEL = [78, 76, 74, 73, 71, 69, 71, 73], ARP = [0, 1, 2, 3, 2, 1, 2, 3];
+function tone(m, t, d, v) {
+  const f = 440 * 2 ** ((m - 69) / 12);
+  for (const [h, a] of [[1, 1], [2.01, 0.22], [3.02, 0.07]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * h;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * a, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d / Math.sqrt(h));
+    o.connect(g).connect(bus); o.start(t); o.stop(t + d + 0.05);
+  }
+}
+function tick() {
+  while (nt < ac.currentTime + 0.5) {
+    const ci = Math.floor(stp / 8) % 8, b = stp % 8, ch = CH[ci], round = Math.floor(stp / 64);
+    tone(ch[ARP[b]] + 12, nt, 1.6, 0.05);
+    if (b === 0) { tone(ch[0], nt, 3.4, 0.08); if (round > 0) tone(MEL[ci], nt, 2.6, 0.07); }
+    if (b === 4 && round > 1) tone(MEL[(ci + 1) % 8] + 12, nt, 2, 0.035);
+    nt += E; stp++;
+  }
+}
+function startMusic() {
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = 0.8; out.connect(ac.destination);
+    bus = ac.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 3600; bus.connect(out);
+    const dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+    dl.delayTime.value = 0.36; fb.gain.value = 0.32; wet.gain.value = 0.3;
+    bus.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(out);
+    nt = ac.currentTime + 0.15; tick(); setInterval(tick, 120);
+  } catch (e) { ac = null; }
+}
+
+// ---------- the code types itself ----------
+const srcEl = $('src'), codeEl = $('code');
+const SRC = $('main').textContent.replace(/^\s*\n/, '');
+const KW = /^(const|let|var|function|return|for|of|if|else|new|while|break|continue|true|false|null|try|catch)$/;
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+function hl(line) {
+  const re = /(\/\/.*$)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?|`[^`]*`?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const s = m[0];
+    const c = m[1] ? 'cm' : m[2] ? 'st' : m[3] ? 'nu' : KW.test(s) ? 'kw' : line[re.lastIndex] === '(' ? 'fn' : '';
+    out += c ? `<span class="${c}">${esc(s)}</span>` : esc(s);
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+let ROWS = 10, cpos = 0, cacc = 0, lastCode = 0;
+function sizeCode() {
+  const lh = parseFloat(getComputedStyle(srcEl).lineHeight) || 18;
+  ROWS = Math.max(3, Math.floor(srcEl.clientHeight / lh));
+}
+function codeTick(dt, now) {
+  cacc += dt * 80;
+  while (cacc >= 1) {
+    cacc--; cpos++;
+    if (SRC[cpos - 1] === '\n') while (SRC[cpos] === ' ') cpos++;
+    if (cpos >= SRC.length) cpos = 0;
+  }
+  if (now - lastCode < 0.05) return;
+  lastCode = now;
+  const lines = SRC.slice(0, cpos).split('\n'), n = lines.length;
+  let h = '';
+  for (let i = Math.max(0, n - ROWS); i < n; i++) h += `<span class="ln">${i + 1}</span>${hl(lines[i])}${i === n - 1 ? '<span class="cur">▌</span>' : ''}\n`;
+  srcEl.innerHTML = h;
+}
+
+// ---------- scenes ----------
+const SCENES = [{ draw: drawHeart, dur: 16, cap: $('cap0'), capIn: 4, capOut: 13.6 }, { draw: drawBouquet, dur: 18.5, cap: $('cap1'), capIn: 4.8, capOut: 11.4 }];
+let scene = -1, t0 = 0, started = false, prev = performance.now() / 1000;
+function next() {
+  if (scene >= 0) SCENES[scene].cap.classList.remove('on');
+  scene = (scene + 1) % SCENES.length; t0 = performance.now() / 1000; trail.length = 0;
+}
+function loop(ms) {
+  requestAnimationFrame(loop);
+  const now = ms / 1000, dt = Math.min(0.1, now - prev); prev = now;
+  codeTick(dt, now);
+  if (!started) return;
+  const sc = SCENES[scene], t = now - t0;
+  if (t > sc.dur) { next(); return; }
+  sc.draw(t, sc.dur);
+  sc.cap.classList.toggle('on', t > sc.capIn && t < sc.capOut);
+}
+
+new ResizeObserver(resize).observe(art);
+resize();
+const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1500))]);
+$('start').addEventListener('click', async () => {
+  if (started) return;
+  startMusic();
+  await fontsReady;
+  layoutWords();
+  $('start').classList.add('gone');
+  started = true; next();
+});
+art.addEventListener('click', e => { if (started && !e.target.closest('#mute')) next(); });
+$('mute').addEventListener('click', () => {
+  if (!ac) return;
+  const m = $('mute').classList.toggle('muted');
+  (m ? ac.suspend() : ac.resume()).catch(() => {});
+});
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
